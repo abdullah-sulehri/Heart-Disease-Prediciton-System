@@ -21,31 +21,15 @@ model = load_model()
 st.title("🫀 Heart Disease Prediction System")
 st.markdown(
     "Enter the patient's 4 clinical attributes below to predict the presence "
-    "and severity of heart disease using the trained Support Vector Classifier (SVC)."
+    "of heart disease using the trained Support Vector Classifier (SVC)."
 )
 st.divider()
 
-# Input Form matching the exact 4 features from Task 2: ['age', 'sex', 'cp', 'thalach']
+# Input Form matching the exact 4 features from Task 2: ['cp', 'thalach', 'ca', 'thal']
 with st.form("heart_disease_form"):
     col1, col2 = st.columns(2)
 
     with col1:
-        age_input = st.number_input(
-            "Age (in years)",
-            min_value=1.0,
-            max_value=120.0,
-            value=63.0,
-            step=1.0
-        )
-
-        sex_label = st.selectbox(
-            "Biological Sex",
-            options=["Male (1.0)", "Female (0.0)"],
-            index=0
-        )
-        sex_input = 1.0 if "Male" in sex_label else 0.0
-
-    with col2:
         cp_label = st.selectbox(
             "Chest Pain Type (CP)",
             options=[
@@ -62,9 +46,33 @@ with st.form("heart_disease_form"):
             "Max Heart Rate Achieved (Thalach)",
             min_value=50.0,
             max_value=250.0,
-            value=150.0,
+            value=125.0,
             step=1.0
         )
+
+    with col2:
+        ca_label = st.selectbox(
+            "Major Vessels Colored by Fluoroscopy (CA)",
+            options=[
+                "0.0 - 0 Vessels",
+                "1.0 - 1 Vessel",
+                "2.0 - 2 Vessels",
+                "3.0 - 3 Vessels"
+            ],
+            index=2
+        )
+        ca_input = float(ca_label.split(" - ")[0])
+
+        thal_label = st.selectbox(
+            "Thalassemia (Thal)",
+            options=[
+                "3.0 - Normal",
+                "6.0 - Fixed Defect",
+                "7.0 - Reversible Defect"
+            ],
+            index=2
+        )
+        thal_input = float(thal_label.split(" - ")[0])
 
     submit_button = st.form_submit_button("Predict Diagnosis", use_container_width=True)
 
@@ -72,10 +80,10 @@ with st.form("heart_disease_form"):
 if submit_button:
     # Construct the exact DataFrame expected by the model
     user_input = pd.DataFrame({
-        'age': [age_input],
-        'sex': [sex_input],
         'cp': [cp_input],
-        'thalach': [thalach_input]
+        'thalach': [thalach_input],
+        'ca': [ca_input],
+        'thal': [thal_input]
     })
 
     st.subheader("Patient Input Feature Vector")
@@ -88,12 +96,6 @@ if submit_button:
     if predicted_target == 0:
         st.success("✅ **NO HEART DISEASE (Class 0)** — The model predicts absence of heart disease.")
     elif predicted_target == 1:
-        st.warning("⚠️ **HEART DISEASE PRESENT (Severity 1)**")
-    elif predicted_target == 2:
-        st.warning("⚠️ **HEART DISEASE PRESENT (Severity 2)**")
-    elif predicted_target == 3:
-        st.error("🚨 **HEART DISEASE PRESENT (Severity 3)**")
-    elif predicted_target == 4:
-        st.error("🚨 **HEART DISEASE PRESENT (Severity 4)**")
+        st.error("🚨 **HEART DISEASE PRESENT (Class 1)** — The model predicts presence of heart disease.")
     else:
         st.info(f"Prediction Output: {predicted_target}")
